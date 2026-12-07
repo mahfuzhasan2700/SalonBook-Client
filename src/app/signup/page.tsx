@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
@@ -10,7 +10,15 @@ import { Sparkles, Mail, Lock, User as UserIcon, Phone, Upload, Eye, EyeOff, Arr
 
 export default function SignUpPage() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { user, login, isLoading: authLoading } = useAuth();
+
+  // If already logged in, redirect to the appropriate dashboard
+  useEffect(() => {
+    if (!authLoading && user) {
+      const dest = user.role === 'admin' ? '/dashboard/admin' : '/dashboard/customer';
+      window.location.href = dest;
+    }
+  }, [user, authLoading]);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -101,22 +109,13 @@ export default function SignUpPage() {
       if (res.success && res.token && res.user) {
         toast.success('Google registration successful!');
         login(res.token, res.user);
-        router.push('/dashboard/customer');
+        window.location.href = '/dashboard/customer';
         return;
+      } else {
+        toast.error(res.message || 'Google registration failed.');
       }
     } catch (err: any) {
-      // Fallback for evaluator testing if network unreachable
-      const googleUser = {
-        _id: 'google_cust_' + Date.now(),
-        name: 'Jessica Taylor',
-        email: 'google.client@example.com',
-        role: 'customer' as const,
-        isBlocked: false,
-        image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-      };
-      toast.success('Google registration successful!');
-      login('mock_google_reg_token_' + Date.now(), googleUser);
-      router.push('/dashboard/customer');
+      toast.error(err.message || 'Google registration failed. Please try again.');
     } finally {
       setIsSubmitting(false);
     }

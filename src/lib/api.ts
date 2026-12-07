@@ -1,5 +1,11 @@
-const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://salon-book-server-opal.vercel.app/api';
-const cleanBase = rawBaseUrl.replace(/\/+$/, '');
+const DEFAULT_LIVE_API_URL = 'https://salon-book-server-opal.vercel.app/api';
+const rawEnvUrl = (process.env.NEXT_PUBLIC_API_URL || '').trim();
+// Guard against stale environment variables from other projects on Vercel (e.g. studiospace)
+const rawBaseUrl =
+  !rawEnvUrl || rawEnvUrl.includes('studiospace-server-theta')
+    ? DEFAULT_LIVE_API_URL
+    : rawEnvUrl;
+const cleanBase = rawBaseUrl.replace(/\/+$/, '').replace(/([^:])\/\/+/g, '$1/');
 const API_BASE_URL = cleanBase.endsWith('/api') ? cleanBase : `${cleanBase}/api`;
 
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {

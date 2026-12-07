@@ -29,12 +29,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (!isLoading) {
       if (!user) {
-        // Verify localStorage token before redirecting to prevent race conditions on login
-        const storedToken = typeof window !== 'undefined' ? localStorage.getItem('salonbook_token') : null;
-        if (!storedToken) {
-          router.push(`/sign-in?redirect=${pathname}`);
-          return;
-        }
+        router.push(`/sign-in?redirect=${pathname}`);
+        return;
       }
 
       // Role isolation: prevent cross-dashboard URL tampering
@@ -182,7 +178,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <button
             onClick={() => {
               logout();
-              router.push('/');
+              window.location.href = '/';
             }}
             className="w-full flex items-center space-x-2 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-xl transition-colors"
           >

@@ -145,7 +145,7 @@ export default function ServiceDetailsPage() {
     e.preventDefault();
 
     if (!user) {
-      router.push(`/signin?redirect=/services/${id}`);
+      router.push(`/sign-in?redirect=/services/${id}`);
       return;
     }
 

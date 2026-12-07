@@ -111,7 +111,16 @@ function SignInContent() {
       if (res.success && res.token && res.user) {
         toast.success('Google sign-in successful!');
         login(res.token, res.user);
-        window.location.href = redirectParam || '/dashboard/customer';
+        let targetUrl = '/dashboard/customer';
+        if (
+          redirectParam &&
+          !redirectParam.startsWith('/signin') &&
+          !redirectParam.startsWith('/sign-in') &&
+          !redirectParam.startsWith('/dashboard/admin')
+        ) {
+          targetUrl = redirectParam;
+        }
+        window.location.href = targetUrl;
         return;
       }
     } catch (err: any) {
